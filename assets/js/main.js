@@ -281,3 +281,34 @@ function formatCurrency(n) {
 
 window.InnovareApp = { apiFetch, showNotification, formatDate, formatTime, formatCurrency };
 window.logout = logout;
+
+window.mostrarAviso = function ({ tipo = 'mail', titulo, mensajeHtml, botonTexto = 'Entendido', alConfirmar = null }) {
+  const prev = document.getElementById('saulo-aviso-modal');
+  if (prev) prev.remove();
+
+  const iconos = {
+    mail: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+    success: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
+  };
+
+  const overlay = document.createElement('div');
+  overlay.id = 'saulo-aviso-modal';
+  overlay.className = 'saulo-aviso-overlay';
+  overlay.innerHTML = `
+    <div class="saulo-aviso-card">
+      <div class="saulo-aviso-icon ${tipo}">${iconos[tipo] || iconos.mail}</div>
+      <h3>${titulo}</h3>
+      <p>${mensajeHtml}</p>
+      <div class="saulo-aviso-actions">
+        <button type="button" class="btn btn-primary" id="saulo-aviso-ok">${botonTexto}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('saulo-aviso-ok').onclick = () => {
+    overlay.remove();
+    if (alConfirmar) alConfirmar();
+  };
+};

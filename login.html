@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
-  <link rel="icon" href="data:,">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iniciar Sesión | Saulo &amp; Amor Salón</title>
@@ -13,23 +12,78 @@
     .pw-wrap input { padding-right: 44px !important; }
     .pw-toggle {
       position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: #9e9eae; cursor: pointer;
-      font-size: 1.2rem; padding: 4px; line-height: 1;
+      background: none; border: none; color: var(--text-muted, #7C6A60); cursor: pointer;
+      font-size: 1.15rem; padding: 4px; line-height: 1;
     }
-    .pw-toggle:hover { color: #C8937C; }
+    .pw-toggle:hover { color: var(--primary, #C97B90); }
+    .auth-switch-link {
+      color: var(--primary, #C97B90);
+      font-weight: 600;
+    }
+    .auth-switch-link:hover {
+      color: var(--secondary-hover, #5390A6);
+      text-decoration: underline;
+    }
+
+    /* Modal de aviso pastel (respaldo local por si no está en global.css) */
+    .saulo-aviso-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(67, 50, 43, 0.45);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      animation: fadeInAviso 0.2s ease;
+    }
+    .saulo-aviso-card {
+      background: var(--bg-card, #FFFFFF);
+      border: 1px solid #EAE0D8;
+      border-top: 4px solid var(--primary-pastel, #F3C2CF);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      max-width: 420px; width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(67, 50, 43, 0.18);
+    }
+    .saulo-aviso-icon {
+      width: 62px; height: 62px; margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: var(--primary-pastel, #F3C2CF);
+      color: var(--text-main, #43322B);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .saulo-aviso-icon.mail { background: var(--secondary-pastel, #E3F3FA); color: var(--secondary-hover, #5390A6); }
+    .saulo-aviso-icon.success { background: var(--green-pastel, #E2F2E8); color: var(--green-text, #457D60); }
+    .saulo-aviso-icon.error { background: #F8D4DA; color: #8F2B3B; }
+    .saulo-aviso-card h3 {
+      font-family: var(--font-heading, Georgia, serif);
+      font-size: 1.7rem; color: var(--text-main, #43322B);
+      margin-bottom: 0.5rem;
+    }
+    .saulo-aviso-card p {
+      font-size: 0.92rem; color: var(--text-muted, #7C6A60);
+      margin-bottom: 1.5rem; line-height: 1.6;
+    }
+    .saulo-aviso-card .correo-badge {
+      display: inline-block; margin-top: 6px; padding: 4px 12px;
+      background: var(--secondary-pastel, #E3F3FA); color: #355E6E;
+      border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+    }
+    .saulo-aviso-actions { display: flex; flex-direction: column; gap: 0.65rem; }
+    .saulo-aviso-actions .btn { width: 100%; }
+    @keyframes fadeInAviso { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
 <body>
   <main class="login-page">
     <div class="login-card">
       <div style="text-align: center; margin-bottom: var(--spacing-lg);">
-        <img src="assets/img/marca/isotipo-claro.svg" alt="" style="width: 84px; height: 84px; margin: 0 auto var(--spacing-sm); display: block;">
+        <img src="assets/img/marca/isotipo-claro.svg" alt="Saulo & Amor Salón" style="width: 84px; height: 84px; margin: 0 auto var(--spacing-sm); display: block;">
         <h1>Saulo &amp; Amor <span class="highlight">Salón</span></h1>
         <p class="login-subtitle">Inicia sesión para continuar</p>
       </div>
-      
+
       <div class="login-error" id="login-error">Credenciales inválidas</div>
-      
+
       <form id="login-form">
         <div class="form-group">
           <label class="form-label">Correo Electrónico</label>
@@ -44,36 +98,72 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">Iniciar Sesión</button>
       </form>
-      
+
       <div style="text-align: center; margin-top: var(--spacing-md);">
-        <p>¿No tienes cuenta? <a href="#" id="show-register" style="color: var(--accent-color);">Regístrate aquí</a></p>
+        <p style="margin-bottom: 0;">
+          <span id="toggle-text">¿No tienes cuenta?</span>
+          <a href="#" id="show-register" class="auth-switch-link">Regístrate aquí</a>
+        </p>
       </div>
-      
-      <div style="text-align: center; margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid #e8eaf0;">
-        <a href="index.html" style="color: #6e6e7e; font-size: 0.85rem;">← Volver al Inicio</a>
+
+      <div style="text-align: center; margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid #EAE0D8;">
+        <a href="index.html" style="color: var(--text-muted, #7C6A60); font-size: 0.85rem;">← Volver al Inicio</a>
       </div>
-      
     </div>
   </main>
 
- <!-- 1. IMPORTANTE: Primero cargar Supabase desde internet -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- 2. Luego cargar tu archivo de configuración -->
   <script src="assets/js/supabase.js"></script>
-  
+
   <script>
+    // ===== MODAL DE AVISO PASTEL =====
+    function mostrarAviso({ tipo = 'mail', titulo, mensajeHtml, botonTexto = 'Entendido', alConfirmar = null }) {
+      const prev = document.getElementById('saulo-aviso-modal');
+      if (prev) prev.remove();
+
+      const iconos = {
+        mail: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+        success: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        error: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+      };
+
+      const overlay = document.createElement('div');
+      overlay.id = 'saulo-aviso-modal';
+      overlay.className = 'saulo-aviso-overlay';
+      overlay.innerHTML = `
+        <div class="saulo-aviso-card">
+          <div class="saulo-aviso-icon ${tipo}">${iconos[tipo] || iconos.mail}</div>
+          <h3>${titulo}</h3>
+          <p>${mensajeHtml}</p>
+          <div class="saulo-aviso-actions">
+            <button type="button" class="btn btn-primary" id="saulo-aviso-ok">${botonTexto}</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      document.getElementById('saulo-aviso-ok').onclick = () => {
+        overlay.remove();
+        if (alConfirmar) alConfirmar();
+      };
+    }
+
     // ===== REGISTRO Y LOGIN CON SUPABASE =====
     let isRegisterMode = false;
-    
-    // Mostrar/ocultar contraseña
-    document.getElementById('pw-toggle').addEventListener('click', function() {
-      const i = document.getElementById('login-password');
-      const t = i.type === 'password' ? 'text' : 'password';
-      i.type = t;
-      this.textContent = t === 'password' ? '👁️' : '👁️‍🗨️';
-    });
 
-    // Toggle entre login y registro
+    function attachPasswordToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        const input = document.getElementById(inputId);
+        const type = input.type === 'password' ? 'text' : 'password';
+        input.type = type;
+        this.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+      });
+    }
+
+    attachPasswordToggle('pw-toggle', 'login-password');
+
     document.getElementById('show-register').addEventListener('click', (e) => {
       e.preventDefault();
       isRegisterMode = !isRegisterMode;
@@ -83,11 +173,16 @@
     function toggleAuthMode() {
       const form = document.getElementById('login-form');
       const subtitle = document.querySelector('.login-subtitle');
+      const toggleText = document.getElementById('toggle-text');
       const toggleLink = document.getElementById('show-register');
-      
+      const errDiv = document.getElementById('login-error');
+
+      errDiv.style.display = 'none';
+
       if (isRegisterMode) {
         subtitle.textContent = 'Crea tu cuenta';
-        toggleLink.textContent = '¿Ya tienes cuenta? Inicia sesión';
+        toggleText.textContent = '¿Ya tienes cuenta?';
+        toggleLink.textContent = 'Inicia sesión';
         form.innerHTML = `
           <div class="form-group">
             <label class="form-label">Nombre Completo</label>
@@ -110,22 +205,12 @@
           </div>
           <button type="submit" class="btn btn-primary btn-block btn-lg">Registrarse</button>
         `;
-        
-        // Agregar event listener para toggle de contraseña en registro
-        const pwToggleReg = document.getElementById('pw-toggle-reg');
-        if (pwToggleReg) {
-          pwToggleReg.addEventListener('click', function() {
-            const i = document.getElementById('reg-password');
-            const t = i.type === 'password' ? 'text' : 'password';
-            i.type = t;
-            this.textContent = t === 'password' ? '👁️' : '👁️‍🗨️';
-          });
-        }
-        
+        attachPasswordToggle('pw-toggle-reg', 'reg-password');
         form.onsubmit = handleRegister;
       } else {
         subtitle.textContent = 'Inicia sesión para continuar';
-        toggleLink.textContent = '¿No tienes cuenta? Regístrate aquí';
+        toggleText.textContent = '¿No tienes cuenta?';
+        toggleLink.textContent = 'Regístrate aquí';
         form.innerHTML = `
           <div class="form-group">
             <label class="form-label">Correo Electrónico</label>
@@ -140,109 +225,113 @@
           </div>
           <button type="submit" class="btn btn-primary btn-block btn-lg">Iniciar Sesión</button>
         `;
-        
-        // Re-attach password toggle
-        document.getElementById('pw-toggle').addEventListener('click', function() {
-          const i = document.getElementById('login-password');
-          const t = i.type === 'password' ? 'text' : 'password';
-          i.type = t;
-          this.textContent = t === 'password' ? '👁️' : '👁️‍🗨️';
-        });
-        
+        attachPasswordToggle('pw-toggle', 'login-password');
         form.onsubmit = handleLogin;
       }
     }
 
-   async function handleRegister(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  const nombre = document.getElementById('reg-nombre').value.trim();
-  const telefono = document.getElementById('reg-telefono')?.value.trim() || '';
-  const email = document.getElementById('reg-email').value.trim();
-  const password = document.getElementById('reg-password').value;
-  
-  // Validación estricta: Si hay teléfono, debe tener exactamente 10 dígitos
-  if (telefono && telefono.length !== 10) {
-    alert('❌ El número de teléfono debe tener exactamente 10 dígitos.');
-    return; // Detiene el proceso si no cumple la condición
-  }
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const errDiv = document.getElementById('login-error');
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const telefono = document.getElementById('reg-telefono')?.value.trim() || '';
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
 
-  btn.disabled = true;
-  btn.textContent = 'Registrando...';
-  
-  try {
-    var rol = (email === 'admin@innovarebarber.tech') ? 'admin' : 'cliente';
-    
-    // 1. Crear el usuario en Auth usando la variable 'sb' de tu archivo
-    const { data, error } = await sb.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        data: {
-          nombre: nombre,
-          telefono: telefono,
-          rol: rol
-        }
+      errDiv.style.display = 'none';
+
+      if (telefono && telefono.length !== 10) {
+        errDiv.textContent = 'El número de teléfono debe tener exactamente 10 dígitos.';
+        errDiv.style.display = 'block';
+        return;
       }
-    });
 
-    if (error) throw error;
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
 
-    // 2. Insertar datos en la tabla pública "usuarios" usando la variable 'sb'
-    if (data.user) {
-      const { error: dbError } = await sb
-        .from('usuarios')
-        .insert([{ 
-            id: data.user.id,
-            nombre: nombre,
-            email: email,
-            telefono: telefono
-          }]);
-          
-      if (dbError) throw dbError;
+      try {
+        const rol = (email === 'admin@innovarebarber.tech') ? 'admin' : 'cliente';
+
+        // 1. Crear el usuario en Supabase Auth (el correo sale vía tu SMTP externo cuando lo configures)
+        const { data, error } = await sb.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            emailRedirectTo: window.location.origin + '/login.html',
+            data: {
+              nombre: nombre,
+              telefono: telefono,
+              rol: rol
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        // 2. Insertar datos en la tabla pública "usuarios"
+        if (data.user) {
+          const { error: dbError } = await sb
+            .from('usuarios')
+            .insert([{
+              id: data.user.id,
+              nombre: nombre,
+              email: email,
+              telefono: telefono
+            }]);
+
+          if (dbError) throw dbError;
+        }
+
+        mostrarAviso({
+          tipo: 'mail',
+          titulo: '¡Revisa tu correo!',
+          mensajeHtml: `Enviamos un enlace de verificación a:<br><span class="correo-badge">${email}</span><br><br>Abre tu bandeja de entrada (o carpeta de spam) y haz clic en el enlace para activar tu cuenta.`,
+          botonTexto: 'Ir a iniciar sesión',
+          alConfirmar: () => {
+            isRegisterMode = false;
+            toggleAuthMode();
+          }
+        });
+      } catch (err) {
+        console.error('Error al registrar:', err);
+        mostrarAviso({
+          tipo: 'error',
+          titulo: 'No se pudo completar el registro',
+          mensajeHtml: err.message || 'Ocurrió un error al crear tu cuenta. Verifica tus datos e intenta de nuevo.',
+          botonTexto: 'Entendido'
+        });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrarse';
+      }
     }
-    
-    alert('✅ Registro exitoso. Te hemos enviado un correo de confirmación. Revisa tu bandeja de entrada (o spam) y haz clic en el enlace. Después podrás iniciar sesión.');
-    isRegisterMode = false;
-    toggleAuthMode();
-  } catch(err) {
-    alert('❌ Error al registrar: ' + err.message);
-  }
-  
-  btn.disabled = false;
-  btn.textContent = 'Registrarse';
-}
-        
-        
+
     async function handleLogin(e) {
       e.preventDefault();
       const btn = e.target.querySelector('button[type="submit"]');
       const errDiv = document.getElementById('login-error');
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-password').value;
-      
+
       btn.disabled = true;
       btn.textContent = 'Ingresando...';
       errDiv.style.display = 'none';
-      
+
       try {
-        // 1. Intentar login
         const { data, error } = await sb.auth.signInWithPassword({
-         email: email,
-          password: pass,
+          email: email,
+          password: pass
         });
 
         if (error) throw error;
 
-        const user = data.user;
-        const token = data.session.access_token;
-        
-        
-        
-        // 3. Todo bien, loguear
-        doLogin(user, token);
-      } catch(err) {
-        errDiv.textContent = '❌ Credenciales incorrectas o usuario no registrado.';
+        doLogin(data.user, data.session.access_token);
+      } catch (err) {
+        const msg = (err.message || '').toLowerCase();
+        errDiv.textContent = msg.includes('email not confirmed')
+          ? 'Tu correo aún no está confirmado. Revisa tu bandeja de entrada o spam.'
+          : 'Credenciales incorrectas o usuario no registrado.';
         errDiv.style.display = 'block';
         btn.disabled = false;
         btn.textContent = 'Iniciar Sesión';
@@ -254,8 +343,7 @@
       const userRole = userMetadata.rol || 'cliente';
       const userName = userMetadata.nombre || user.email?.split('@')[0] || 'Usuario';
       const userPhone = userMetadata.telefono || user.phone || '';
-      
-      // Crear objeto user con rol en la raíz para compatibilidad con localStorage
+
       const userData = {
         id: user.id || user.sub,
         email: user.email,
@@ -263,17 +351,16 @@
         rol: userRole,
         telefono: userPhone
       };
-      
+
       localStorage.setItem('innovare_token', token);
       localStorage.setItem('innovare_user', JSON.stringify(userData));
-      
-      // Actualizar activo=true en la tabla usuarios si ya confirmó
-      (async function() {
+
+      (async function () {
         try {
           await sb.from('usuarios').update({ activo: true }).eq('id', userData.id);
-        } catch(e) { /* silent */ }
+        } catch (e) { /* silent */ }
       })();
-      
+
       window.location.href = userRole === 'admin' ? 'dashboard-admin.html' : 'index.html';
     }
 
