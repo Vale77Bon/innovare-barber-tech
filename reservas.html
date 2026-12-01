@@ -87,6 +87,47 @@
       .calendar-nav button { width: 40px; height: 40px; }
       .calendar-header h3 { font-size: 0.95rem; }
     }
+
+    /* ===== VENTANA DE AVISO PASTEL (REEMPLAZA EL ALERT) ===== */
+    .saulo-aviso-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(67, 50, 43, 0.45);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      animation: fadeInAviso 0.2s ease;
+    }
+    .saulo-aviso-card {
+      background: var(--bg-card, #FFFFFF);
+      border: 1px solid #EAE0D8;
+      border-top: 4px solid var(--primary-pastel, #F3C2CF);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      max-width: 410px; width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(67, 50, 43, 0.18);
+    }
+    .saulo-aviso-icon {
+      width: 60px; height: 60px; margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: var(--primary-pastel, #F3C2CF);
+      color: var(--text-main, #43322B);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .saulo-aviso-icon.success { background: var(--green-pastel, #E2F2E8); color: var(--green-text, #457D60); }
+    .saulo-aviso-icon.info { background: var(--secondary-pastel, #E3F3FA); color: var(--secondary-hover, #5390A6); }
+    .saulo-aviso-card h3 {
+      font-family: var(--font-heading, Georgia, serif);
+      font-size: 1.65rem; color: var(--text-main, #43322B);
+      margin-bottom: 0.5rem;
+    }
+    .saulo-aviso-card p {
+      font-size: 0.92rem; color: var(--text-muted, #7C6A60);
+      margin-bottom: 1.5rem; line-height: 1.6;
+    }
+    .saulo-aviso-actions { display: flex; flex-direction: column; gap: 0.65rem; }
+    .saulo-aviso-actions .btn { width: 100%; }
+    @keyframes fadeInAviso { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -180,11 +221,57 @@
     const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
     // 1. Inicialización
+    function mostrarAviso({ tipo = 'lock', titulo, mensaje, botonTexto = 'Aceptar', alConfirmar = null, secundarioTexto = null, alSecundario = null }) {
+      const anterior = document.getElementById('saulo-aviso-modal');
+      if (anterior) anterior.remove();
+
+      const iconos = {
+        lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+        success: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        info: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+      };
+
+      const overlay = document.createElement('div');
+      overlay.id = 'saulo-aviso-modal';
+      overlay.className = 'saulo-aviso-overlay';
+      overlay.innerHTML = `
+        <div class="saulo-aviso-card">
+          <div class="saulo-aviso-icon ${tipo}">${iconos[tipo] || iconos.lock}</div>
+          <h3>${titulo}</h3>
+          <p>${mensaje}</p>
+          <div class="saulo-aviso-actions">
+            <button type="button" class="btn btn-primary" id="saulo-aviso-ok">${botonTexto}</button>
+            ${secundarioTexto ? `<button type="button" class="btn btn-outline" id="saulo-aviso-sec">${secundarioTexto}</button>` : ''}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      document.getElementById('saulo-aviso-ok').onclick = () => {
+        overlay.remove();
+        if (alConfirmar) alConfirmar();
+      };
+      if (secundarioTexto) {
+        document.getElementById('saulo-aviso-sec').onclick = () => {
+          overlay.remove();
+          if (alSecundario) alSecundario();
+        };
+      }
+    }
+
+    // 1. Inicialización
     document.addEventListener('DOMContentLoaded', async () => {
       const userStr = localStorage.getItem('innovare_user');
       if (!userStr) {
-        alert("🔒 Debes iniciar sesión para agendar una cita.");
-        window.location.href = "login.html";
+        mostrarAviso({
+          tipo: 'lock',
+          titulo: 'Inicia sesión para agendar',
+          mensaje: 'Necesitas entrar a tu cuenta de Saulo & Amor Salón para elegir horario y confirmar tu cita.',
+          botonTexto: 'Iniciar sesión',
+          alConfirmar: () => { window.location.href = 'login.html'; },
+          secundarioTexto: 'Volver al inicio',
+          alSecundario: () => { window.location.href = 'index.html'; }
+        });
         return;
       }
       
