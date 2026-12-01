@@ -247,12 +247,51 @@ function gotoStep1() {
     </div>`;
   }
   
+  rellenarEnvio();
+
   document.getElementById('co-subtotal').textContent = '$' + totales.subtotal.toFixed(2);
   document.getElementById('co-envio').textContent = totales.envio === 0 ? 'Gratis' : '$' + totales.envio.toFixed(2);
   document.getElementById('co-total').textContent = '$' + totales.total.toFixed(2);
 }
 
+// ===== DATOS DE ENVÍO =====
+// Rellena nombre y teléfono con los datos de la cuenta (solo si están vacíos)
+function rellenarEnvio() {
+  try {
+    const user = JSON.parse(localStorage.getItem('innovare_user') || 'null');
+    if (!user) return;
+    const nombre = document.getElementById('env-nombre');
+    const tel = document.getElementById('env-tel');
+    if (nombre && !nombre.value) nombre.value = user.nombre || '';
+    if (tel && !tel.value) tel.value = user.telefono || '';
+  } catch (e) { /* sin sesión */ }
+}
+
+// Lee y valida los datos de envío; regresa null si falta algo
+function leerEnvio() {
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const envio = {
+    nombre: v('env-nombre'), telefono: v('env-tel'), calle: v('env-calle'),
+    colonia: v('env-colonia'), cp: v('env-cp'), ciudad: v('env-ciudad')
+  };
+  const err = document.getElementById('env-error');
+  let msg = '';
+  if (!envio.nombre || !envio.calle || !envio.colonia || !envio.ciudad) msg = 'Completa todos los datos de envío.';
+  else if (!/^\d{5}$/.test(envio.cp)) msg = 'El código postal lleva 5 números.';
+  else if (envio.telefono && !/^\d{10}$/.test(envio.telefono)) msg = 'El teléfono lleva 10 números.';
+  if (err) { err.textContent = msg; err.style.display = msg ? 'block' : 'none'; }
+  return msg ? null : envio;
+}
+
 function gotoStep2() {
+  // Solo se compra con cuenta: así la confirmación llega al correo verificado del cliente
+  if (!localStorage.getItem('innovare_user')) {
+    alert('Inicia sesión para comprar. Tu carrito se queda guardado y te mandamos la confirmación del pedido a tu correo.');
+    window.location.href = 'login.html';
+    return;
+  }
+  if (!leerEnvio()) return;
+
   document.getElementById('checkout-step-1').style.display = 'none';
   document.getElementById('checkout-step-2').style.display = 'block';
   document.getElementById('checkout-step-3').style.display = 'none';
@@ -297,6 +336,9 @@ async function processPayment() {
       clienteId = userData.id || null;
   }
   
+  // Folio del pedido: el mismo en pantalla y en el correo
+  const folio = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+
   // Guardar datos con el descuento reflejado en la BD
   const orderDataBD = {
     cliente_id: clienteId,
@@ -305,19 +347,25 @@ async function processPayment() {
     estado: status,
     referencia_pago: reference,
     detalles: { 
+      folio: folio,
       items: cart.map(c => ({ id: c.id, nombre: c.nombre, precio: c.precio, qty: c.qty || 1 })),
-      descuento_vip: totales.isVIP ? totales.discount : 0
+      descuento_vip: totales.isVIP ? totales.discount : 0,
+      envio: Object.assign({}, leerEnvio(), { costo: totales.envio })
     }
   };
   
   await new Promise(r => setTimeout(r, 1500));
   
   try {
-    if (window.InnovareDB && InnovareDB.isConnected()) {
-      await InnovareDB.saveOrder(orderDataBD);
-    }
+    if (!window.InnovareDB || !InnovareDB.isConnected()) throw new Error('Sin conexión con la base de datos');
+    await InnovareDB.saveOrder(orderDataBD);
   } catch(e) {
+    // Si el pedido no se guardó, no se muestra como exitoso ni se vacía el carrito
     console.error('Error guardando pedido en BD:', e);
+    alert('No se pudo registrar tu pedido. Revisa tu conexión e intenta de nuevo.');
+    btn.disabled = false;
+    btn.innerHTML = `Pagar $<span id="pay-amount">${totales.total.toFixed(2)}</span>`;
+    return;
   }
   
   // Preparar Paso 3 Visual
@@ -326,8 +374,7 @@ async function processPayment() {
   document.getElementById('checkout-step-3').style.display = 'block';
   document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === 2));
   
-  const orderVisualId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-  document.getElementById('order-number').textContent = orderVisualId;
+  document.getElementById('order-number').textContent = folio;
   document.getElementById('order-payment').innerHTML = paymentDetailsStr;
   document.getElementById('order-total').textContent = '$' + totales.total.toFixed(2);
   document.getElementById('order-date').textContent = new Date().toLocaleDateString('es-MX', { year:'numeric', month:'long', day:'numeric' });
@@ -338,5 +385,5 @@ async function processPayment() {
   updateCartUI();
   
   btn.disabled = false;
-  btn.textContent = `Pagar $${totales.total.toFixed(2)}`;
+  btn.innerHTML = `Pagar $<span id="pay-amount">${totales.total.toFixed(2)}</span>`;
 }
