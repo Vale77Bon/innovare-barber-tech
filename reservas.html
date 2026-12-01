@@ -125,6 +125,19 @@
       font-size: 0.92rem; color: var(--text-muted, #7C6A60);
       margin-bottom: 1.5rem; line-height: 1.6;
     }
+    .saulo-aviso-detalle {
+      text-align: left; margin: -0.5rem 0 1.25rem;
+      background: var(--bg-main, #FBF7F4); border: 1px solid #EAE0D8; border-radius: 12px;
+      padding: 0.35rem 1rem;
+    }
+    .saulo-aviso-detalle .fila {
+      display: flex; justify-content: space-between; gap: 1rem;
+      padding: 0.55rem 0; border-bottom: 1px solid #EFE6DF; font-size: 0.88rem;
+    }
+    .saulo-aviso-detalle .fila:last-child { border-bottom: none; }
+    .saulo-aviso-detalle .fila span { color: var(--text-muted, #7C6A60); }
+    .saulo-aviso-detalle .fila strong { color: var(--text-main, #43322B); text-align: right; }
+    .saulo-aviso-nota { font-size: 0.82rem !important; margin: 0 0 1.25rem !important; }
     .saulo-aviso-actions { display: flex; flex-direction: column; gap: 0.65rem; }
     .saulo-aviso-actions .btn { width: 100%; }
     @keyframes fadeInAviso { from { opacity: 0; } to { opacity: 1; } }
@@ -221,7 +234,7 @@
     const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
     // 1. Inicialización
-    function mostrarAviso({ tipo = 'lock', titulo, mensaje, botonTexto = 'Aceptar', alConfirmar = null, secundarioTexto = null, alSecundario = null }) {
+    function mostrarAviso({ tipo = 'lock', titulo, mensaje, detalle = '', nota = '', botonTexto = 'Aceptar', alConfirmar = null, secundarioTexto = null, alSecundario = null }) {
       const anterior = document.getElementById('saulo-aviso-modal');
       if (anterior) anterior.remove();
 
@@ -239,6 +252,8 @@
           <div class="saulo-aviso-icon ${tipo}">${iconos[tipo] || iconos.lock}</div>
           <h3>${titulo}</h3>
           <p>${mensaje}</p>
+          ${detalle ? `<div class="saulo-aviso-detalle">${detalle}</div>` : ''}
+          ${nota ? `<p class="saulo-aviso-nota">${nota}</p>` : ''}
           <div class="saulo-aviso-actions">
             <button type="button" class="btn btn-primary" id="saulo-aviso-ok">${botonTexto}</button>
             ${secundarioTexto ? `<button type="button" class="btn btn-outline" id="saulo-aviso-sec">${secundarioTexto}</button>` : ''}
@@ -512,13 +527,40 @@
       btn.disabled = !isValid;
     }
 
+    // ===== Apoyo para la ventana de confirmación =====
+    function escHtml(t) {
+      return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fechaLarga(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const txt = new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+    function horaBonita(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return new Date(2000, 0, 1, h, m).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    }
+    function fila(etiqueta, valor) {
+      return `<div class="fila"><span>${etiqueta}</span><strong>${valor}</strong></div>`;
+    }
+    // Vuelve a pedir los horarios ocupados (por si alguien ganó la hora)
+    async function recargarHorarios() {
+      try {
+        const { data, error } = await window.sb.rpc('horarios_ocupados');
+        if (!error && data) citasData = data;
+      } catch (e) { /* se queda con los horarios que ya tenía */ }
+      state.time = null;
+      renderTimes();
+      updateSummary();
+    }
+
     // 9. Ejecutar Reserva directamente al hacer clic
     document.getElementById('book-btn').addEventListener('click', async () => {
       const user = JSON.parse(localStorage.getItem('innovare_user'));
       const btn = document.getElementById('book-btn');
       
       btn.disabled = true;
-      btn.textContent = 'Procesando en Supabase...';
+      btn.textContent = 'Agendando tu cita...';
 
       const service = servicesData.find(s => s.id === state.serviceId);
       const price = parseFloat(service.precio);
@@ -548,19 +590,49 @@
 
         // Guardar directo en la BD
         await InnovareDB.createCita(nuevaCita);
-        
-        alert('✅ ¡Tu cita ha sido agendada con éxito!');
-        window.location.href = 'mis-citas.html'; 
+
+        const barber = barbersData.find(b => b.id === state.barberId);
+        const detalle =
+            fila('Servicio', escHtml(service.nombre))
+          + fila('Estilista', escHtml(barber ? barber.nombre : '—'))
+          + fila('Fecha', fechaLarga(state.date))
+          + fila('Hora', horaBonita(state.time))
+          + (finalDeposit > 0 ? fila('Depósito pagado', `$${finalDeposit.toFixed(2)}`) : '')
+          + fila('Por pagar en el salón', `$${pendiente.toFixed(2)}`);
+
+        mostrarAviso({
+          tipo: 'success',
+          titulo: '¡Tu cita está agendada!',
+          mensaje: `Te esperamos, ${escHtml((user.nombre || '').split(' ')[0] || 'cliente')}. Estos son los datos de tu cita:`,
+          detalle: detalle,
+          nota: '📧 Te enviamos la confirmación a tu correo. Si necesitas cambiarla o cancelarla, hazlo desde Mis citas.',
+          botonTexto: 'Ver mis citas',
+          alConfirmar: () => { window.location.href = 'mis-citas.html'; },
+          secundarioTexto: 'Volver al inicio',
+          alSecundario: () => { window.location.href = 'index.html'; }
+        });
+        btn.textContent = '✅ Cita agendada';
 
       } catch (error) {
         console.error("Error al agendar cita:", error);
-        if (error && error.code === '23505') {
-          alert("⏰ Ese horario se acaba de ocupar. Elige otra hora, por favor.");
-        } else {
-          alert("❌ Error: " + error.message);
-        }
         btn.disabled = false;
         btn.textContent = finalDeposit > 0 ? `💳 Pagar Depósito ($${finalDeposit.toFixed(2)})` : '✅ Confirmar Reserva';
+        if (error && error.code === '23505') {
+          mostrarAviso({
+            tipo: 'info',
+            titulo: 'Ese horario ya no está disponible',
+            mensaje: `Alguien más acaba de apartar las ${horaBonita(state.time)} con esta estilista. Elige otra hora, por favor.`,
+            botonTexto: 'Elegir otra hora',
+            alConfirmar: recargarHorarios
+          });
+        } else {
+          mostrarAviso({
+            tipo: 'info',
+            titulo: 'No se pudo agendar tu cita',
+            mensaje: 'Revisa tu conexión e intenta de nuevo. Si el problema sigue, llámanos al 222 505 4935.',
+            botonTexto: 'Entendido'
+          });
+        }
       }
     });
   </script>
