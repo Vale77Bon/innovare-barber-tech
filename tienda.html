@@ -112,6 +112,39 @@
             <span>Total:</span><span id="co-total">$0</span>
           </div>
         </div>
+
+        <!-- Datos de envío -->
+        <div class="checkout-section">
+          <h3>🚚 Datos de Envío</h3>
+          <div class="form-group">
+            <label class="form-label">Nombre de quien recibe</label>
+            <input type="text" class="form-input" id="env-nombre" placeholder="Nombre completo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" class="form-input" id="env-tel" placeholder="10 dígitos" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Calle y número</label>
+            <input type="text" class="form-input" id="env-calle" placeholder="Ej. 5 Sur 316">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Colonia</label>
+            <input type="text" class="form-input" id="env-colonia" placeholder="Colonia">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Código postal</label>
+              <input type="text" class="form-input" id="env-cp" placeholder="72000" maxlength="5" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ciudad</label>
+              <input type="text" class="form-input" id="env-ciudad" value="Puebla">
+            </div>
+          </div>
+          <p id="env-error" style="display:none;color:#8F2B3B;font-size:0.85rem;margin:0;"></p>
+        </div>
+
         <button class="btn btn-primary btn-block btn-lg" onclick="gotoStep2()">Continuar al Pago →</button>
       </div>
 
@@ -207,7 +240,7 @@
       <div id="checkout-step-3" style="display:none;text-align:center;">
         <div style="font-size:4rem;margin-bottom:1rem;">✅</div>
         <h3 style="color:#00c853;">¡Compra Exitosa!</h3>
-        <p>Tu pedido ha sido registrado.</p>
+        <p>Tu pedido ha sido registrado. Te enviamos la confirmación a tu correo.</p>
         <div class="checkout-section" style="text-align:left;">
           <p><strong>Pedido #:</strong> <span id="order-number"></span></p>
           <p><strong>Método de pago:</strong> <span id="order-payment"></span></p>
