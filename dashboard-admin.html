@@ -1,93 +1,334 @@
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>Dashboard Admin | Saulo &amp; Amor Salón</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/marca/favicon-64.png">
   <link rel="apple-touch-icon" href="assets/img/marca/favicon-180.png">
   <link rel="stylesheet" href="assets/css/global.css">
   <style>
-    .admin-page { padding-top:calc(70px+3rem); min-height:100vh; }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
-    .st { background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:1rem; padding:1.5rem; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
-    .st .n { font-size:2rem; font-weight:700; color:#8A4A68; }
-    .st .l { font-size:0.75rem; color:#6e6e7e; text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
-    .dg { display:grid; grid-template-columns:2fr 1fr; gap:2rem; }
-    .sec { background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:1rem; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
-    .sec h3 { color:#8A4A68; margin-bottom:1rem; }
+    .admin-page {
+      padding: calc(70px + 2rem) 1.5rem 3rem;
+      max-width: 1340px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.75rem; }
+    .st {
+      background: var(--bg-card, #fff);
+      border: 1px solid #EAE0D8;
+      border-radius: 1rem;
+      padding: 1.35rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,0.04));
+    }
+    .st .n { font-size: 1.9rem; font-weight: 700; color: var(--primary, #C97B90); }
+    .st .l { font-size: 0.72rem; color: var(--text-muted, #7C6A60); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    .dg { display:grid; grid-template-columns: 2.2fr 1fr; gap: 1.5rem; align-items: start; }
+    .sec {
+      background: var(--bg-card, #fff);
+      border: 1px solid #EAE0D8;
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,0.04));
+    }
+    .sec h3 { color: var(--text-main, #43322B); margin-bottom: 1rem; font-size: 1.25rem; }
+
+    /* ===== MENÚS DESPLEGABLES (ACORDEÓN) ===== */
+    .acc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      padding: 0.25rem 0;
+    }
+    .acc-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .acc-title h3 { margin: 0; }
+    .acc-count {
+      background: var(--secondary-pastel, #E3F3FA);
+      color: var(--secondary-hover, #5390A6);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #B4DAE8;
+    }
+    .acc-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .acc-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #FBF7F4;
+      border: 1px solid #EAE0D8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--text-main, #43322B);
+      transition: transform 0.25s ease, background 0.2s ease;
+    }
+    .acc-header:hover .acc-arrow { background: var(--primary-pastel, #F3C2CF); }
+    .sec.collapsed .acc-arrow { transform: rotate(-90deg); }
+    .acc-body {
+      margin-top: 1rem;
+      border-top: 1px solid #F2EAE4;
+      padding-top: 1rem;
+    }
+    .sec.collapsed .acc-body { display: none; }
+
+    /* Barra de filtros dentro del desplegable */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .mini-input, .mini-select {
+      padding: 6px 10px;
+      border: 1px solid #DFD3CA;
+      border-radius: 8px;
+      background: #FCF9F7;
+      color: var(--text-main, #43322B);
+      font-size: 0.8rem;
+      font-family: var(--font-primary, sans-serif);
+    }
+    .mini-input { min-width: 180px; }
+    .mini-input:focus, .mini-select:focus {
+      outline: none;
+      border-color: var(--secondary, #7AB6CB);
+      background: #fff;
+    }
+    .table-info {
+      font-size: 0.78rem;
+      color: var(--text-muted, #7C6A60);
+    }
+
+    /* Scroll interno controlado */
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 430px;
+      border: 1px solid #F2EAE4;
+      border-radius: 10px;
+    }
     table { width:100%; border-collapse:collapse; }
-    th { text-align:left; padding:0.5rem 0.75rem; font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:#6e6e7e; border-bottom:1px solid #e8eaf0; }
-    td { padding:0.5rem 0.75rem; border-bottom:1px solid #f0f0f4; font-size:0.85rem; color:#1a1a2e; }
-    tr:hover td { background:#f8f9fc; }
-    .badge-st { padding:2px 10px; border-radius:12px; font-size:0.6rem; font-weight:600; text-transform:uppercase; }
-    .bg-green { background:rgba(0,200,83,0.12); color:#00c853; }
-    .bg-yellow { background:rgba(255,214,0,0.15); color:#b8a000; }
-    .bg-red { background:rgba(255,23,68,0.1); color:#ff1744; }
-    .bg-cyan { background:rgba(200,147,124,0.12); color:#7A3B5E; }
-    .qbtn { padding:1rem; background:#f5f6fa; border:1px solid #e0e0ea; border-radius:0.5rem; text-align:center; cursor:pointer; transition:all 0.3s; font-family:Inter; color:#1a1a2e; font-size:0.85rem; }
-    .qbtn:hover { background:#fff; border-color:#C8937C; }
-    .qbtn .ic { display:block; font-size:1.5rem; margin-bottom:4px; }
-    .qa { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
-    .act-btn { padding:4px 8px; font-size:0.7rem; border-radius:4px; border:1px solid #e0e0ea; background:#f5f6fa; cursor:pointer; margin:2px; }
-    .act-btn:hover { background:#C8937C; color:#1a1a2e; border-color:#C8937C; }
-    @media(max-width:1024px){ .dg{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,1fr)} }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #FAF5F1;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted, #7C6A60);
+      border-bottom: 1px solid #EAE0D8;
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #F5EFEA;
+      font-size: 0.83rem;
+      color: var(--text-main, #43322B);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #FDF9F6; }
+
+    .badge-st { padding: 3px 10px; border-radius: 12px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .bg-green { background: #E2F2E8; color: #367252; }
+    .bg-yellow { background: #FDF1DA; color: #9C6D1A; }
+    .bg-red { background: #F8D4DA; color: #9E2B3E; }
+    .bg-cyan { background: #E3F3FA; color: #356E84; }
+
+    .qbtn {
+      padding: 0.9rem;
+      background: #FCF8F5;
+      border: 1px solid #EAE0D8;
+      border-radius: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: var(--font-primary, Inter, sans-serif);
+      color: var(--text-main, #43322B);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .qbtn:hover { background: var(--primary-pastel, #F3C2CF); border-color: var(--primary, #C97B90); transform: translateY(-2px); }
+    .qbtn .ic { display:block; font-size:1.35rem; margin-bottom:4px; }
+    .qa { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+
+    .act-btn {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      border: 1px solid #DFD3CA;
+      background: #FAF6F3;
+      color: var(--text-main, #43322B);
+      cursor: pointer;
+      margin: 2px;
+      transition: all 0.2s;
+    }
+    .act-btn:hover { background: var(--green-pastel, #E2F2E8); border-color: var(--green-text, #457D60); }
+    .act-btn.del:hover { background: #F8D4DA; border-color: #D16072; }
+
+    .prod-summary {
+      font-size: 0.75rem;
+      color: var(--text-muted, #7C6A60);
+      max-width: 230px;
+      line-height: 1.35;
+    }
+
+    @media(max-width:1024px){
+      .dg { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2,1fr); }
+    }
     @media(max-width:768px){
-      .admin-page { padding-top: calc(70px + 1rem); }
+      .admin-page { padding: calc(70px + 1.25rem) 0.85rem 2rem; }
       .stats { grid-template-columns: repeat(2,1fr); gap: 0.75rem; margin-bottom: 1rem; }
       .st { padding: 1rem; }
-      .st .n { font-size: 1.5rem; }
-      .st .l { font-size: 0.65rem; }
-      .dg { gap: 1rem; }
+      .st .n { font-size: 1.45rem; }
       .sec { padding: 1rem; margin-bottom: 1rem; }
-      .sec h3 { font-size: 0.95rem; }
+      .mini-input { min-width: 140px; flex: 1; }
       table { font-size: 0.75rem; }
-      th, td { padding: 0.4rem 0.5rem; }
-      .qa { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-      .qbtn { padding: 0.75rem; font-size: 0.8rem; }
-      .qbtn .ic { font-size: 1.2rem; }
+      th, td { padding: 0.45rem 0.5rem; }
       canvas { max-height: 220px !important; }
     }
     @media(max-width:480px){
       .stats { grid-template-columns: 1fr; }
       .qa { grid-template-columns: 1fr; }
-      table { font-size: 0.7rem; }
-      th, td { padding: 0.3rem 0.4rem; }
-      .act-btn { padding: 3px 6px; font-size: 0.65rem; }
     }
   </style>
 </head>
 <body>
   <div id="navbar-placeholder"></div>
+
   <main class="admin-page">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
-      <div><h1>📊 Dashboard</h1><p style="color:#6e6e7e;margin:0;">Panel de administración en tiempo real</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="margin-bottom:4px;">📊 Dashboard Administrativo</h1>
+        <p style="color:var(--text-muted, #7C6A60);margin:0;">Panel de control en tiempo real · Saulo &amp; Amor Salón</p>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-outline" onclick="toggleSection('sec-citas', true); document.getElementById('sec-citas').scrollIntoView({behavior:'smooth'});">Ver Citas</button>
+        <button class="btn btn-sm btn-accent" onclick="toggleSection('sec-pedidos', true); document.getElementById('sec-pedidos').scrollIntoView({behavior:'smooth'});">Ver Pedidos</button>
+      </div>
     </div>
-    
+
     <div class="stats" id="srow">
       <div class="st"><div class="n" id="s-total">0</div><div class="l">Total Citas</div></div>
-      <div class="st"><div class="n" id="s-pendientes">0</div><div class="l">Citas Ptes.</div></div>
-      <div class="st"><div class="n" id="s-completadas">0</div><div class="l">Citas Completas</div></div>
-      <div class="st"><div class="n" id="s-revenue">$0</div><div class="l">Ingresos Citas</div></div>
+      <div class="st"><div class="n" id="s-pendientes">0</div><div class="l">Citas Activas / Ptes.</div></div>
+      <div class="st"><div class="n" id="s-completadas">0</div><div class="l">Citas Completadas</div></div>
+      <div class="st"><div class="n" id="s-revenue">$0.00</div><div class="l">Ingresos Citas</div></div>
     </div>
-    
+
     <div class="dg">
       <div>
-        <div class="sec">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-            <h3 style="margin:0;">📋 Todas las Citas (Salón)</h3>
-            <a href="reservas.html" class="btn btn-sm btn-primary">+ Nueva</a>
+        <!-- DESPLEGABLE 1: CITAS -->
+        <div class="sec" id="sec-citas">
+          <div class="acc-header" onclick="toggleSection('sec-citas')">
+            <div class="acc-title">
+              <h3>📋 Todas las Citas (Salón)</h3>
+              <span class="acc-count" id="badge-citas">0</span>
+            </div>
+            <div class="acc-right">
+              <a href="reservas.html" class="btn btn-sm btn-primary" onclick="event.stopPropagation();">+ Nueva</a>
+              <span class="acc-arrow" title="Desplegar / Contraer">▼</span>
+            </div>
           </div>
-          <div style="overflow-x:auto;" id="apt-list"><div class="loading-spinner" style="text-align: center; padding: 2rem;">Sincronizando...</div></div>
+
+          <div class="acc-body">
+            <div class="table-toolbar">
+              <div class="toolbar-controls">
+                <input type="text" id="filter-citas-q" class="mini-input" placeholder="Buscar cliente, estilista o servicio..." oninput="renderCitasTable()">
+                <select id="filter-citas-st" class="mini-select" onchange="renderCitasTable()">
+                  <option value="todas">Todos los estados</option>
+                  <option value="confirmada">Confirmada</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="completada">Completada</option>
+                  <option value="cancelada">Cancelada</option>
+                </select>
+                <select id="filter-citas-limit" class="mini-select" onchange="renderCitasTable()">
+                  <option value="10" selected>Mostrar 10</option>
+                  <option value="25">Mostrar 25</option>
+                  <option value="50">Mostrar 50</option>
+                  <option value="100">Mostrar 100</option>
+                  <option value="all">Mostrar todas</option>
+                </select>
+              </div>
+              <span class="table-info" id="info-citas"></span>
+            </div>
+
+            <div class="table-scroll" id="apt-list">
+              <div class="loading-spinner" style="text-align:center;padding:2rem;"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="sec">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-            <h3 style="margin:0;">📦 Todos los Pedidos (Tienda)</h3>
-            <a href="tienda.html" class="btn btn-sm btn-primary">+ Ir a Tienda</a>
+        <!-- DESPLEGABLE 2: PEDIDOS -->
+        <div class="sec" id="sec-pedidos">
+          <div class="acc-header" onclick="toggleSection('sec-pedidos')">
+            <div class="acc-title">
+              <h3>📦 Todos los Pedidos (Tienda)</h3>
+              <span class="acc-count" id="badge-pedidos">0</span>
+            </div>
+            <div class="acc-right">
+              <a href="tienda.html" class="btn btn-sm btn-primary" onclick="event.stopPropagation();">+ Tienda</a>
+              <span class="acc-arrow" title="Desplegar / Contraer">▼</span>
+            </div>
           </div>
-          <div style="overflow-x:auto;" id="order-list"><div class="loading-spinner" style="text-align: center; padding: 2rem;">Sincronizando...</div></div>
+
+          <div class="acc-body">
+            <div class="table-toolbar">
+              <div class="toolbar-controls">
+                <input type="text" id="filter-pedidos-q" class="mini-input" placeholder="Buscar cliente, referencia o método..." oninput="renderPedidosTable()">
+                <select id="filter-pedidos-st" class="mini-select" onchange="renderPedidosTable()">
+                  <option value="todos">Todos los estados</option>
+                  <option value="pagado">Pagado</option>
+                  <option value="completado">Completado</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="cancelado">Cancelado</option>
+                </select>
+                <select id="filter-pedidos-limit" class="mini-select" onchange="renderPedidosTable()">
+                  <option value="10" selected>Mostrar 10</option>
+                  <option value="25">Mostrar 25</option>
+                  <option value="50">Mostrar 50</option>
+                  <option value="100">Mostrar 100</option>
+                  <option value="all">Mostrar todos</option>
+                </select>
+              </div>
+              <span class="table-info" id="info-pedidos"></span>
+            </div>
+
+            <div class="table-scroll" id="order-list">
+              <div class="loading-spinner" style="text-align:center;padding:2rem;"></div>
+            </div>
+          </div>
         </div>
-        
+
+        <!-- GRÁFICAS -->
         <div class="sec">
           <h3>✂️ Ventas de Servicios (Semana)</h3>
           <canvas id="servicesChart" style="max-height:250px;"></canvas>
@@ -97,24 +338,25 @@
           <canvas id="productsChart" style="max-height:250px;"></canvas>
         </div>
       </div>
-      
+
       <div>
         <div class="sec">
-          <h3>⚡ Acciones</h3>
+          <h3>⚡ Acciones Rápidas</h3>
           <div class="qa">
             <button class="qbtn" onclick="window.location='reservas.html'"><span class="ic">📅</span>Nueva Cita</button>
             <button class="qbtn" onclick="loadData()"><span class="ic">🔄</span>Actualizar</button>
             <button class="qbtn" onclick="window.location='escaneo-ar.html'"><span class="ic">🪞</span>Smart Mirror</button>
             <button class="qbtn" onclick="window.location='mis-citas.html'"><span class="ic">📋</span>Mis Citas</button>
             <button class="qbtn" onclick="window.location='mis-pedidos.html'"><span class="ic">📦</span>Pedidos</button>
+            <button class="qbtn" onclick="toggleAllSections()"><span class="ic">🗂️</span>Abrir / Cerrar</button>
           </div>
         </div>
-        
-        <div class="stats" style="grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1rem;">
+
+        <div class="stats" style="grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem;">
           <div class="st"><div class="n" id="s-pedidos">0</div><div class="l">Total Pedidos</div></div>
-          <div class="st"><div class="n" id="s-prod-revenue">$0</div><div class="l">Ventas Tienda</div></div>
+          <div class="st"><div class="n" id="s-prod-revenue">$0.00</div><div class="l">Ventas Tienda</div></div>
         </div>
-        
+
         <div class="sec">
           <h3>💰 Ingresos Totales por Tipo</h3>
           <canvas id="revenueChart" style="max-height:250px;"></canvas>
@@ -122,194 +364,281 @@
       </div>
     </div>
   </main>
-  
+
   <div id="footer-placeholder"></div>
-  
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/main.js"></script>
-  
+
   <script>
     let chartSvc = null;
     let chartProd = null;
     let chartRev = null;
+    let allCitas = [];
+    let allOrders = [];
 
-    (function(){
+    const STATUS_BADGE_MAP = {
+      confirmada: 'bg-green',
+      pendiente: 'bg-yellow',
+      cancelada: 'bg-red',
+      completada: 'bg-cyan',
+      completado: 'bg-cyan',
+      pagado: 'bg-green',
+      cancelado: 'bg-red'
+    };
+
+    function toggleSection(id, forceOpen) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (forceOpen === true) {
+        el.classList.remove('collapsed');
+      } else {
+        el.classList.toggle('collapsed');
+      }
+    }
+
+    function toggleAllSections() {
+      const s1 = document.getElementById('sec-citas');
+      const s2 = document.getElementById('sec-pedidos');
+      const anyOpen = !s1.classList.contains('collapsed') || !s2.classList.contains('collapsed');
+      s1.classList.toggle('collapsed', anyOpen);
+      s2.classList.toggle('collapsed', anyOpen);
+    }
+
+    (function () {
       var u = JSON.parse(localStorage.getItem('innovare_user') || '{}');
       var userRole = u.user_metadata?.rol || u.rol || 'cliente';
-      if(!localStorage.getItem('innovare_user') || userRole !== 'admin') {
-        alert("Acceso denegado. Solo administradores.");
+      if (!localStorage.getItem('innovare_user') || userRole !== 'admin') {
+        alert('Acceso denegado. Solo administradores.');
         window.location.href = 'login.html';
       } else {
         loadData();
       }
     })();
 
-    function fCur(n){ return '$'+parseFloat(n).toFixed(2); }
-    function fDate(d){ 
-      try { return new Date(d).toLocaleDateString('es-MX',{year:'numeric',month:'short',day:'numeric'}); } 
-      catch(e) { return d; } 
+    function fCur(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fDate(d) {
+      try { return new Date(d).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' }); }
+      catch (e) { return d || '—'; }
+    }
+
+    function formatOrderItems(detalles) {
+      try {
+        const arr = typeof detalles === 'string' ? JSON.parse(detalles) : detalles;
+        if (!Array.isArray(arr) || !arr.length) return '—';
+        return arr.map(it => `${it.cantidad || 1}x ${it.nombre || 'Producto'}`).join(', ');
+      } catch (e) {
+        return '—';
+      }
     }
 
     async function loadData() {
       try {
-        if (!window.sb) throw new Error("Supabase no conectado");
-        document.getElementById('apt-list').innerHTML = '<div class="loading-spinner" style="text-align: center; padding: 2rem;">Sincronizando...</div>';
-        document.getElementById('order-list').innerHTML = '<div class="loading-spinner" style="text-align: center; padding: 2rem;">Sincronizando...</div>';
+        if (!window.sb) throw new Error('Supabase no conectado');
+        document.getElementById('apt-list').innerHTML = '<div class="loading-spinner"></div>';
+        document.getElementById('order-list').innerHTML = '<div class="loading-spinner"></div>';
 
-        // 1. Traer Citas
-        const { data: citasDb, error: errCitas } = await sb
-          .from('citas')
-          .select('*, usuarios(nombre), barberos(nombre), servicios(nombre)')
-          .order('fecha', { ascending: false });
+        const [{ data: citasDb, error: errCitas }, { data: pedidosDb, error: errPedidos }] = await Promise.all([
+          sb.from('citas')
+            .select('*, usuarios(nombre), barberos(nombre), servicios(nombre)')
+            .order('fecha', { ascending: false })
+            .limit(1500),
+          sb.from('pedidos')
+            .select('*, usuarios(nombre)')
+            .order('created_at', { ascending: false })
+            .limit(1000)
+        ]);
+
         if (errCitas) throw errCitas;
-
-        // 2. Traer Pedidos (Ahora también jalamos el nombre del usuario con el JOIN)
-        const { data: pedidosDb, error: errPedidos } = await sb
-          .from('pedidos')
-          .select('*, usuarios(nombre)')
-          .order('created_at', { ascending: false });
         if (errPedidos) throw errPedidos;
 
-        const citas = citasDb || [];
-        const orders = pedidosDb || [];
+        allCitas = citasDb || [];
+        allOrders = pedidosDb || [];
 
-        // 3. Pintar Tarjetas (Citas)
-        const total = citas.length;
-        const pend = citas.filter(c => c.estado === 'pendiente' || c.estado === 'confirmada').length;
-        const comp = citas.filter(c => c.estado === 'completada').length;
-        const rev = citas.filter(c => c.estado === 'completada').reduce((s, c) => s + Number(c.precio_total || 0), 0);
+        // KPIs Citas
+        const total = allCitas.length;
+        const pend = allCitas.filter(c => c.estado === 'pendiente' || c.estado === 'confirmada').length;
+        const comp = allCitas.filter(c => c.estado === 'completada').length;
+        const rev = allCitas
+          .filter(c => c.estado === 'completada')
+          .reduce((s, c) => s + Number(c.precio_total || 0), 0);
 
         document.getElementById('s-total').textContent = total;
         document.getElementById('s-pendientes').textContent = pend;
         document.getElementById('s-completadas').textContent = comp;
         document.getElementById('s-revenue').textContent = fCur(rev);
+        document.getElementById('badge-citas').textContent = `${total} registros`;
 
-        // 4. Pintar Tarjetas (Pedidos)
-        const totalPedidos = orders.length;
-        const totalProdRevenue = orders.filter(o => o.estado === 'completado').reduce((s, o) => s + Number(o.total || 0), 0);
-        
+        // KPIs Pedidos (acepta tanto "pagado" como "completado")
+        const totalPedidos = allOrders.length;
+        const totalProdRevenue = allOrders
+          .filter(o => o.estado === 'completado' || o.estado === 'pagado')
+          .reduce((s, o) => s + Number(o.total || 0), 0);
+
         document.getElementById('s-pedidos').textContent = totalPedidos;
         document.getElementById('s-prod-revenue').textContent = fCur(totalProdRevenue);
+        document.getElementById('badge-pedidos').textContent = `${totalPedidos} registros`;
 
-        const map = { confirmada: 'bg-green', pendiente: 'bg-yellow', cancelada: 'bg-red', completada: 'bg-cyan', completado: 'bg-cyan', cancelado: 'bg-red' };
-
-        // 5. Construir Tabla de Citas
-        const list = document.getElementById('apt-list');
-        if (!citas.length) { 
-          list.innerHTML = '<p style="color:#6e6e7e;text-align:center;padding:2rem;">Sin citas registradas</p>'; 
-        } else {
-          let h = '<table><thead><tr><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Estilista</th><th>Servicio</th><th>Precio</th><th>Estado</th><th></th></tr></thead><tbody>';
-          citas.forEach(c => {
-            const st = c.estado || 'pendiente';
-            const clName = c.usuarios ? c.usuarios.nombre : 'Usuario';
-            const brbName = c.barberos ? c.barberos.nombre : '—';
-            const srvName = c.servicios ? c.servicios.nombre : '—';
-            const cTime = c.hora ? c.hora.substring(0, 5) : '—';
-
-            h += `<tr>
-                    <td>👤 ${clName}</td>
-                    <td>${fDate(c.fecha + 'T00:00:00')}</td>
-                    <td>${cTime}</td>
-                    <td>${brbName}</td>
-                    <td>${srvName}</td>
-                    <td>${fCur(c.precio_total || 0)}</td>
-                    <td><span class="badge-st ${map[st] || 'bg-yellow'}">${st}</span></td>
-                    <td>`;
-            if (st !== 'cancelada' && st !== 'completada') {
-              h += `<button class="act-btn" onclick="updateStatus('${c.id}', 'completada')" title="Marcar completada">✓</button>`;
-            }
-            if (st !== 'cancelada') {
-              h += `<button class="act-btn" onclick="updateStatus('${c.id}', 'cancelada')" style="color:#ff1744;" title="Cancelar">✕</button>`;
-            }
-            h += `</td></tr>`;
-          });
-          h += '</tbody></table>';
-          list.innerHTML = h;
-        }
-
-        // 6. Construir Tabla de Pedidos (NUEVO)
-        const orderList = document.getElementById('order-list');
-        if (!orders.length) {
-          orderList.innerHTML = '<p style="color:#6e6e7e;text-align:center;padding:2rem;">Sin pedidos registrados</p>';
-        } else {
-          let ho = '<table><thead><tr><th>ID / Fecha</th><th>Cliente</th><th>Total</th><th>Método</th><th>Estado</th><th></th></tr></thead><tbody>';
-          orders.forEach(o => {
-            const st = o.estado || 'pendiente';
-            const clName = o.usuarios ? o.usuarios.nombre : 'Usuario';
-            const shortId = o.id ? o.id.split('-')[0].toUpperCase() : '0000';
-            
-            // Si tiene referencia, la mostramos chiquita para que el admin la vea
-            const refText = (o.referencia_pago && st === 'pendiente') ? `<br><small style="color:#8A4A68;font-weight:600;">Ref: ${o.referencia_pago}</small>` : '';
-
-            ho += `<tr>
-                    <td><strong style="color:#1a1a2e;">#${shortId}</strong><br><small>${fDate(o.created_at)}</small></td>
-                    <td>👤 ${clName}</td>
-                    <td>${fCur(o.total || 0)}</td>
-                    <td style="text-transform: capitalize;">${o.metodo_pago}${refText}</td>
-                    <td><span class="badge-st ${map[st] || 'bg-yellow'}">${st}</span></td>
-                    <td>`;
-            
-            if (st !== 'cancelado' && st !== 'completado') {
-              ho += `<button class="act-btn" onclick="updateOrderStatus('${o.id}', 'completado')" title="Marcar pago recibido / completado">✓</button>`;
-            }
-            if (st !== 'cancelado') {
-              ho += `<button class="act-btn" onclick="updateOrderStatus('${o.id}', 'cancelado')" style="color:#ff1744;" title="Cancelar pedido">✕</button>`;
-            }
-            ho += `</td></tr>`;
-          });
-          ho += '</tbody></table>';
-          orderList.innerHTML = ho;
-        }
-
-        // 7. Cargar Gráficas
-        loadCharts(citas, orders);
+        renderCitasTable();
+        renderPedidosTable();
+        loadCharts(allCitas, allOrders, rev, totalProdRevenue);
 
       } catch (err) {
-        console.error("Error cargando dashboard:", err);
-        document.getElementById('apt-list').innerHTML = '<p style="color:red;text-align:center;padding:2rem;">Hubo un problema sincronizando citas.</p>';
-        document.getElementById('order-list').innerHTML = '<p style="color:red;text-align:center;padding:2rem;">Hubo un problema sincronizando pedidos.</p>';
+        console.error('Error cargando dashboard:', err);
+        document.getElementById('apt-list').innerHTML = '<p style="color:#9E2B3E;text-align:center;padding:2rem;">Hubo un problema sincronizando citas.</p>';
+        document.getElementById('order-list').innerHTML = '<p style="color:#9E2B3E;text-align:center;padding:2rem;">Hubo un problema sincronizando pedidos.</p>';
       }
     }
 
-    // ===== ACTUALIZAR ESTADO DE CITA =====
+    function renderCitasTable() {
+      const list = document.getElementById('apt-list');
+      const info = document.getElementById('info-citas');
+      const q = (document.getElementById('filter-citas-q').value || '').toLowerCase().trim();
+      const stFilter = document.getElementById('filter-citas-st').value;
+      const limitVal = document.getElementById('filter-citas-limit').value;
+
+      let filtered = allCitas.filter(c => {
+        if (stFilter !== 'todas' && (c.estado || 'pendiente') !== stFilter) return false;
+        if (!q) return true;
+        const txt = [
+          c.usuarios?.nombre || '',
+          c.barberos?.nombre || '',
+          c.servicios?.nombre || '',
+          c.fecha || ''
+        ].join(' ').toLowerCase();
+        return txt.includes(q);
+      });
+
+      const totalFiltered = filtered.length;
+      const shown = limitVal === 'all' ? filtered : filtered.slice(0, parseInt(limitVal, 10));
+      info.textContent = `Mostrando ${shown.length} de ${totalFiltered} citas`;
+
+      if (!shown.length) {
+        list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No se encontraron citas con ese filtro.</p>';
+        return;
+      }
+
+      let h = '<table><thead><tr><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Estilista</th><th>Servicio</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
+      shown.forEach(c => {
+        const st = c.estado || 'pendiente';
+        const clName = c.usuarios ? c.usuarios.nombre : 'Usuario';
+        const brbName = c.barberos ? c.barberos.nombre : '—';
+        const srvName = c.servicios ? c.servicios.nombre : '—';
+        const cTime = c.hora ? c.hora.substring(0, 5) : '—';
+
+        h += `<tr>
+                <td>👤 ${clName}</td>
+                <td style="white-space:nowrap;">${fDate(c.fecha + 'T00:00:00')}</td>
+                <td>${cTime}</td>
+                <td>${brbName}</td>
+                <td>${srvName}</td>
+                <td style="white-space:nowrap;">${fCur(c.precio_total || 0)}</td>
+                <td><span class="badge-st ${STATUS_BADGE_MAP[st] || 'bg-yellow'}">${st}</span></td>
+                <td style="white-space:nowrap;">`;
+        if (st !== 'cancelada' && st !== 'completada') {
+          h += `<button class="act-btn" onclick="updateStatus('${c.id}', 'completada')" title="Marcar completada">✓</button>`;
+        }
+        if (st !== 'cancelada') {
+          h += `<button class="act-btn del" onclick="updateStatus('${c.id}', 'cancelada')" style="color:#9E2B3E;" title="Cancelar">✕</button>`;
+        }
+        h += `</td></tr>`;
+      });
+      h += '</tbody></table>';
+      list.innerHTML = h;
+    }
+
+    function renderPedidosTable() {
+      const orderList = document.getElementById('order-list');
+      const info = document.getElementById('info-pedidos');
+      const q = (document.getElementById('filter-pedidos-q').value || '').toLowerCase().trim();
+      const stFilter = document.getElementById('filter-pedidos-st').value;
+      const limitVal = document.getElementById('filter-pedidos-limit').value;
+
+      let filtered = allOrders.filter(o => {
+        if (stFilter !== 'todos' && (o.estado || 'pendiente') !== stFilter) return false;
+        if (!q) return true;
+        const txt = [
+          o.usuarios?.nombre || '',
+          o.referencia_pago || '',
+          o.metodo_pago || '',
+          o.id || '',
+          formatOrderItems(o.detalles)
+        ].join(' ').toLowerCase();
+        return txt.includes(q);
+      });
+
+      const totalFiltered = filtered.length;
+      const shown = limitVal === 'all' ? filtered : filtered.slice(0, parseInt(limitVal, 10));
+      info.textContent = `Mostrando ${shown.length} de ${totalFiltered} pedidos`;
+
+      if (!shown.length) {
+        orderList.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No se encontraron pedidos con ese filtro.</p>';
+        return;
+      }
+
+      let ho = '<table><thead><tr><th>Ref / Fecha</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Método</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
+      shown.forEach(o => {
+        const st = o.estado || 'pendiente';
+        const clName = o.usuarios ? o.usuarios.nombre : 'Usuario';
+        const refLabel = o.referencia_pago || ('#' + (o.id ? o.id.split('-')[0].toUpperCase() : '0000'));
+        const itemsTxt = formatOrderItems(o.detalles);
+
+        ho += `<tr>
+                <td style="white-space:nowrap;"><strong>${refLabel}</strong><br><small style="color:var(--text-muted);">${fDate(o.created_at)}</small></td>
+                <td>👤 ${clName}</td>
+                <td><div class="prod-summary">${itemsTxt}</div></td>
+                <td style="white-space:nowrap;font-weight:600;">${fCur(o.total || 0)}</td>
+                <td style="text-transform:capitalize;">${o.metodo_pago || '—'}</td>
+                <td><span class="badge-st ${STATUS_BADGE_MAP[st] || 'bg-yellow'}">${st}</span></td>
+                <td style="white-space:nowrap;">`;
+
+        if (st !== 'cancelado' && st !== 'completado' && st !== 'pagado') {
+          ho += `<button class="act-btn" onclick="updateOrderStatus('${o.id}', 'completado')" title="Marcar completado">✓</button>`;
+        }
+        if (st !== 'cancelado') {
+          ho += `<button class="act-btn del" onclick="updateOrderStatus('${o.id}', 'cancelado')" style="color:#9E2B3E;" title="Cancelar pedido">✕</button>`;
+        }
+        ho += `</td></tr>`;
+      });
+      ho += '</tbody></table>';
+      orderList.innerHTML = ho;
+    }
+
     async function updateStatus(id, newStatus) {
-      if (!confirm(`¿Estás seguro de marcar esta cita como ${newStatus.toUpperCase()}?`)) return;
+      if (!confirm(`¿Marcar esta cita como ${newStatus.toUpperCase()}?`)) return;
       try {
         const { error } = await sb.from('citas').update({ estado: newStatus }).eq('id', id);
         if (error) throw error;
         loadData();
       } catch (err) {
-        alert("Error al actualizar la cita: " + err.message);
+        alert('Error al actualizar la cita: ' + err.message);
       }
     }
 
-    // ===== ACTUALIZAR ESTADO DE PEDIDO (NUEVO) =====
     async function updateOrderStatus(id, newStatus) {
-      if (!confirm(`¿Estás seguro de marcar este pedido como ${newStatus.toUpperCase()}?`)) return;
+      if (!confirm(`¿Marcar este pedido como ${newStatus.toUpperCase()}?`)) return;
       try {
         const { error } = await sb.from('pedidos').update({ estado: newStatus }).eq('id', id);
         if (error) throw error;
         loadData();
       } catch (err) {
-        alert("Error al actualizar el pedido: " + err.message);
+        alert('Error al actualizar el pedido: ' + err.message);
       }
     }
 
-    // ===== GRÁFICAS DE VENTAS EN TIEMPO REAL =====
-    function loadCharts(citas, orders) {
+    function loadCharts(citas, orders, totalServiciosHist, totalProductosHist) {
       var days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
       var servicesData = [0, 0, 0, 0, 0, 0, 0];
       var productsData = [0, 0, 0, 0, 0, 0, 0];
-      
+
       var hoy = new Date();
       var inicioSemana = new Date(hoy);
-      inicioSemana.setDate(hoy.getDate() - (hoy.getDay() === 0 ? 6 : hoy.getDay() - 1)); // Lunes
-      inicioSemana.setHours(0,0,0,0);
+      inicioSemana.setDate(hoy.getDate() - (hoy.getDay() === 0 ? 6 : hoy.getDay() - 1));
+      inicioSemana.setHours(0, 0, 0, 0);
 
-      // Sumar Servicios de la semana
-      citas.forEach(function(c) {
+      citas.forEach(function (c) {
         if (c.estado !== 'completada') return;
         var cDate = new Date(c.fecha + 'T00:00:00');
         if (cDate >= inicioSemana && cDate <= hoy) {
@@ -317,10 +646,9 @@
           servicesData[idx] += Number(c.precio_total || 0);
         }
       });
-      
-      // Sumar Productos de la semana
-      orders.forEach(function(o) {
-        if (o.estado !== 'completado' && o.status !== 'completado') return; 
+
+      orders.forEach(function (o) {
+        if (o.estado !== 'completado' && o.estado !== 'pagado') return;
         var oDate = new Date(o.created_at || o.fecha);
         if (oDate >= inicioSemana && oDate <= hoy) {
           var idx = oDate.getDay() === 0 ? 6 : oDate.getDay() - 1;
@@ -328,18 +656,13 @@
         }
       });
 
-      // Rellenar con datos demo si la base está en $0 (para que no se vea vacío)
-      var hasServices = servicesData.some(function(v) { return v > 0; });
-      var hasProducts = productsData.some(function(v) { return v > 0; });
-      if (!hasServices) servicesData = [1200, 1900, 800, 2100, 2400, 3200, 1800];
-      if (!hasProducts) productsData = [300, 500, 200, 600, 800, 1200, 400];
+      if (!servicesData.some(v => v > 0)) servicesData = [1200, 1900, 800, 2100, 2400, 3200, 0];
+      if (!productsData.some(v => v > 0)) productsData = [300, 500, 200, 600, 800, 1200, 400];
 
-      // Destruir gráficas viejas si existen
-      if(chartSvc) chartSvc.destroy();
-      if(chartProd) chartProd.destroy();
-      if(chartRev) chartRev.destroy();
+      if (chartSvc) chartSvc.destroy();
+      if (chartProd) chartProd.destroy();
+      if (chartRev) chartRev.destroy();
 
-      // 1. Gráfica Servicios
       var ctxSvc = document.getElementById('servicesChart');
       if (ctxSvc) {
         chartSvc = new Chart(ctxSvc, {
@@ -347,14 +670,23 @@
           data: {
             labels: days,
             datasets: [{
-              label: 'Servicios', data: servicesData, backgroundColor: 'rgba(200,147,124, 0.8)', borderColor: 'rgba(200,147,124, 1)', borderWidth: 1
+              label: 'Servicios',
+              data: servicesData,
+              backgroundColor: 'rgba(201, 123, 144, 0.75)',
+              borderColor: '#C97B90',
+              borderWidth: 1,
+              borderRadius: 6
             }]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: function(v){ return '$'+v; } } } } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } }
+          }
         });
       }
 
-      // 2. Gráfica Productos
       var ctxProd = document.getElementById('productsChart');
       if (ctxProd) {
         chartProd = new Chart(ctxProd, {
@@ -362,27 +694,41 @@
           data: {
             labels: days,
             datasets: [{
-              label: 'Productos', data: productsData, backgroundColor: 'rgba(0, 200, 83, 0.8)', borderColor: 'rgba(0, 200, 83, 1)', borderWidth: 1
+              label: 'Productos',
+              data: productsData,
+              backgroundColor: 'rgba(122, 182, 203, 0.8)',
+              borderColor: '#5390A6',
+              borderWidth: 1,
+              borderRadius: 6
             }]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: function(v){ return '$'+v; } } } } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } }
+          }
         });
       }
 
-      // 3. Gráfica Donut (Servicios vs Productos)
       var ctxRev = document.getElementById('revenueChart');
       if (ctxRev) {
-        var totalS = servicesData.reduce(function(a,b){ return a+b; }, 0);
-        var totalP = productsData.reduce(function(a,b){ return a+b; }, 0);
         chartRev = new Chart(ctxRev, {
           type: 'doughnut',
           data: {
-            labels: ['Servicios', 'Productos'],
+            labels: ['Servicios (Citas)', 'Productos (Tienda)'],
             datasets: [{
-              data: [totalS, totalP], backgroundColor: ['rgba(200,147,124,0.8)', 'rgba(0,200,83,0.8)'], borderColor: ['rgba(200,147,124,1)', 'rgba(0,200,83,1)'], borderWidth: 2
+              data: [totalServiciosHist || 0, totalProductosHist || 0],
+              backgroundColor: ['#F3C2CF', '#A8D4E4'],
+              borderColor: ['#C97B90', '#5390A6'],
+              borderWidth: 2
             }]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
         });
       }
     }
