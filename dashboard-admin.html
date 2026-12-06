@@ -260,6 +260,8 @@
         <button class="btn btn-sm btn-accent" onclick="openAndScroll('sec-pedidos')">Ver Pedidos</button>
         <button class="btn btn-sm btn-outline" onclick="openAndScroll('sec-diagnosticos')">Ver Diagnósticos</button>
         <button class="btn btn-sm btn-accent" onclick="openAndScroll('sec-membresias')">Ver Membresías</button>
+        <button class="btn btn-sm btn-primary" onclick="window.ReportesOntologia.abrirCrear()">📊 Crear Reporte</button>
+        <button class="btn btn-sm btn-outline" onclick="window.ReportesOntologia.abrirBuscar()">🔍 Buscar Reporte</button>
       </div>
     </div>
 
@@ -505,6 +507,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="assets/js/reportes-ontologia.js"></script>
 
   <script>
     let chartSvc = null;
