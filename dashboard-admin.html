@@ -90,6 +90,30 @@
     }
     .sec.collapsed .acc-body { display: none; }
 
+    /* Sub-pestañas para Membresías / Suscripciones */
+    .sub-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .sub-tab-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #DFD3CA;
+      background: #FCF9F7;
+      color: var(--text-muted, #7C6A60);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sub-tab-btn.active {
+      background: var(--primary-pastel, #F3C2CF);
+      border-color: var(--primary, #C97B90);
+      color: var(--text-main, #43322B);
+    }
+
     /* Barra de filtros dentro del desplegable */
     .table-toolbar {
       display: flex;
@@ -197,7 +221,7 @@
     .prod-summary {
       font-size: 0.75rem;
       color: var(--text-muted, #7C6A60);
-      max-width: 230px;
+      max-width: 240px;
       line-height: 1.35;
     }
 
@@ -232,8 +256,10 @@
         <p style="color:var(--text-muted, #7C6A60);margin:0;">Panel de control en tiempo real · Saulo &amp; Amor Salón</p>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="btn btn-sm btn-outline" onclick="toggleSection('sec-citas', true); document.getElementById('sec-citas').scrollIntoView({behavior:'smooth'});">Ver Citas</button>
-        <button class="btn btn-sm btn-accent" onclick="toggleSection('sec-pedidos', true); document.getElementById('sec-pedidos').scrollIntoView({behavior:'smooth'});">Ver Pedidos</button>
+        <button class="btn btn-sm btn-outline" onclick="openAndScroll('sec-citas')">Ver Citas</button>
+        <button class="btn btn-sm btn-accent" onclick="openAndScroll('sec-pedidos')">Ver Pedidos</button>
+        <button class="btn btn-sm btn-outline" onclick="openAndScroll('sec-diagnosticos')">Ver Diagnósticos</button>
+        <button class="btn btn-sm btn-accent" onclick="openAndScroll('sec-membresias')">Ver Membresías</button>
       </div>
     </div>
 
@@ -247,7 +273,7 @@
     <div class="dg">
       <div>
         <!-- DESPLEGABLE 1: CITAS -->
-        <div class="sec" id="sec-citas">
+        <div class="sec collapsed" id="sec-citas">
           <div class="acc-header" onclick="toggleSection('sec-citas')">
             <div class="acc-title">
               <h3>📋 Todas las Citas (Salón)</h3>
@@ -288,7 +314,7 @@
         </div>
 
         <!-- DESPLEGABLE 2: PEDIDOS -->
-        <div class="sec" id="sec-pedidos">
+        <div class="sec collapsed" id="sec-pedidos">
           <div class="acc-header" onclick="toggleSection('sec-pedidos')">
             <div class="acc-title">
               <h3>📦 Todos los Pedidos (Tienda)</h3>
@@ -328,6 +354,109 @@
           </div>
         </div>
 
+        <!-- DESPLEGABLE 3: DIAGNÓSTICOS 3D -->
+        <div class="sec collapsed" id="sec-diagnosticos">
+          <div class="acc-header" onclick="toggleSection('sec-diagnosticos')">
+            <div class="acc-title">
+              <h3>🪞 Diagnósticos 3D (Smart Mirror IA)</h3>
+              <span class="acc-count" id="badge-diagnosticos">0</span>
+            </div>
+            <div class="acc-right">
+              <a href="escaneo-ar.html" class="btn btn-sm btn-primary" onclick="event.stopPropagation();">+ Escaneo</a>
+              <span class="acc-arrow" title="Desplegar / Contraer">▼</span>
+            </div>
+          </div>
+
+          <div class="acc-body">
+            <div class="table-toolbar">
+              <div class="toolbar-controls">
+                <input type="text" id="filter-diag-q" class="mini-input" placeholder="Buscar cliente, rostro o estilo..." oninput="renderDiagnosticosTable()">
+                <select id="filter-diag-textura" class="mini-select" onchange="renderDiagnosticosTable()">
+                  <option value="todas">Todas las texturas</option>
+                  <option value="lisa">Lisa</option>
+                  <option value="ondulada">Ondulada</option>
+                  <option value="rizada">Rizada</option>
+                  <option value="crespa">Crespa</option>
+                </select>
+                <select id="filter-diag-limit" class="mini-select" onchange="renderDiagnosticosTable()">
+                  <option value="10" selected>Mostrar 10</option>
+                  <option value="25">Mostrar 25</option>
+                  <option value="50">Mostrar 50</option>
+                  <option value="100">Mostrar 100</option>
+                  <option value="all">Mostrar todos</option>
+                </select>
+              </div>
+              <span class="table-info" id="info-diagnosticos"></span>
+            </div>
+
+            <div class="table-scroll" id="diag-list">
+              <div class="loading-spinner" style="text-align:center;padding:2rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESPLEGABLE 4: MEMBRESÍAS Y SUSCRIPCIONES -->
+        <div class="sec collapsed" id="sec-membresias">
+          <div class="acc-header" onclick="toggleSection('sec-membresias')">
+            <div class="acc-title">
+              <h3>💎 Membresías y Suscripciones</h3>
+              <span class="acc-count" id="badge-membresias">0</span>
+            </div>
+            <div class="acc-right">
+              <span class="acc-arrow" title="Desplegar / Contraer">▼</span>
+            </div>
+          </div>
+
+          <div class="acc-body">
+            <div class="sub-tabs">
+              <button type="button" class="sub-tab-btn active" id="tab-btn-planes" onclick="switchMemTab('planes')">
+                Planes de Membresía (<span id="count-planes">0</span>)
+              </button>
+              <button type="button" class="sub-tab-btn" id="tab-btn-suscripciones" onclick="switchMemTab('suscripciones')">
+                Clientes Suscritos (<span id="count-suscripciones">0</span>)
+              </button>
+            </div>
+
+            <!-- Vista Planes (tabla membresias) -->
+            <div id="view-mem-planes">
+              <div class="table-toolbar">
+                <div class="toolbar-controls">
+                  <input type="text" id="filter-mem-q" class="mini-input" placeholder="Buscar plan o regla de uso..." oninput="renderMembresiasTable()">
+                  <select id="filter-mem-st" class="mini-select" onchange="renderMembresiasTable()">
+                    <option value="todas">Todos</option>
+                    <option value="activa">Activas</option>
+                    <option value="inactiva">Inactivas</option>
+                  </select>
+                </div>
+                <span class="table-info" id="info-membresias"></span>
+              </div>
+              <div class="table-scroll" id="mem-list">
+                <div class="loading-spinner" style="text-align:center;padding:2rem;"></div>
+              </div>
+            </div>
+
+            <!-- Vista Suscripciones (tabla suscripciones) -->
+            <div id="view-mem-suscripciones" style="display:none;">
+              <div class="table-toolbar">
+                <div class="toolbar-controls">
+                  <input type="text" id="filter-sus-q" class="mini-input" placeholder="Buscar cliente o plan..." oninput="renderSuscripcionesTable()">
+                  <select id="filter-sus-st" class="mini-select" onchange="renderSuscripcionesTable()">
+                    <option value="todas">Todos los estados</option>
+                    <option value="activa">Activa</option>
+                    <option value="activo">Activo</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="cancelada">Cancelada</option>
+                  </select>
+                </div>
+                <span class="table-info" id="info-suscripciones"></span>
+              </div>
+              <div class="table-scroll" id="sus-list">
+                <div class="loading-spinner" style="text-align:center;padding:2rem;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- GRÁFICAS -->
         <div class="sec">
           <h3>✂️ Ventas de Servicios (Semana)</h3>
@@ -352,9 +481,14 @@
           </div>
         </div>
 
-        <div class="stats" style="grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem;">
+        <div class="stats" style="grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
           <div class="st"><div class="n" id="s-pedidos">0</div><div class="l">Total Pedidos</div></div>
           <div class="st"><div class="n" id="s-prod-revenue">$0.00</div><div class="l">Ventas Tienda</div></div>
+        </div>
+
+        <div class="stats" style="grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem;">
+          <div class="st"><div class="n" id="s-diagnosticos">0</div><div class="l">Diagnósticos 3D</div></div>
+          <div class="st"><div class="n" id="s-membresias">0</div><div class="l">Membresías</div></div>
         </div>
 
         <div class="sec">
@@ -378,6 +512,12 @@
     let chartRev = null;
     let allCitas = [];
     let allOrders = [];
+    let allDiagnosticos = [];
+    let allMembresias = [];
+    let allSuscripciones = [];
+    let usersMap = {};
+
+    const SECTION_IDS = ['sec-citas', 'sec-pedidos', 'sec-diagnosticos', 'sec-membresias'];
 
     const STATUS_BADGE_MAP = {
       confirmada: 'bg-green',
@@ -386,7 +526,11 @@
       completada: 'bg-cyan',
       completado: 'bg-cyan',
       pagado: 'bg-green',
-      cancelado: 'bg-red'
+      cancelado: 'bg-red',
+      activa: 'bg-green',
+      activo: 'bg-green',
+      inactiva: 'bg-red',
+      inactivo: 'bg-red'
     };
 
     function toggleSection(id, forceOpen) {
@@ -399,12 +543,24 @@
       }
     }
 
+    function openAndScroll(id) {
+      toggleSection(id, true);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function toggleAllSections() {
-      const s1 = document.getElementById('sec-citas');
-      const s2 = document.getElementById('sec-pedidos');
-      const anyOpen = !s1.classList.contains('collapsed') || !s2.classList.contains('collapsed');
-      s1.classList.toggle('collapsed', anyOpen);
-      s2.classList.toggle('collapsed', anyOpen);
+      const els = SECTION_IDS.map(id => document.getElementById(id)).filter(Boolean);
+      const anyOpen = els.some(el => !el.classList.contains('collapsed'));
+      els.forEach(el => el.classList.toggle('collapsed', anyOpen));
+    }
+
+    function switchMemTab(tab) {
+      const isPlanes = tab === 'planes';
+      document.getElementById('tab-btn-planes').classList.toggle('active', isPlanes);
+      document.getElementById('tab-btn-suscripciones').classList.toggle('active', !isPlanes);
+      document.getElementById('view-mem-planes').style.display = isPlanes ? 'block' : 'none';
+      document.getElementById('view-mem-suscripciones').style.display = isPlanes ? 'none' : 'block';
     }
 
     (function () {
@@ -420,8 +576,15 @@
 
     function fCur(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function fDate(d) {
+      if (!d) return '—';
       try { return new Date(d).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' }); }
-      catch (e) { return d || '—'; }
+      catch (e) { return d; }
+    }
+
+    function getClientName(row) {
+      if (row.usuarios && row.usuarios.nombre) return row.usuarios.nombre;
+      if (row.cliente_id && usersMap[row.cliente_id]) return usersMap[row.cliente_id];
+      return 'Cliente';
     }
 
     function formatOrderItems(detalles) {
@@ -434,13 +597,54 @@
       }
     }
 
+    function formatEstilos(estilos) {
+      try {
+        const arr = typeof estilos === 'string' ? JSON.parse(estilos) : estilos;
+        if (!Array.isArray(arr) || !arr.length) return '—';
+        return arr.map(e => {
+          if (typeof e === 'string') return e;
+          const name = e.n || e.nombre || e.name || 'Estilo';
+          const match = e.m || e.match || e.score;
+          return match ? `${name} (${match}%)` : name;
+        }).join(', ');
+      } catch (e) {
+        return '—';
+      }
+    }
+
+    async function fetchWithUserJoinFallback(table, orderCol, limitNum) {
+      let res = await sb
+        .from(table)
+        .select('*, usuarios(nombre)')
+        .order(orderCol, { ascending: false })
+        .limit(limitNum);
+
+      if (res.error) {
+        res = await sb
+          .from(table)
+          .select('*')
+          .order(orderCol, { ascending: false })
+          .limit(limitNum);
+      }
+      return res;
+    }
+
     async function loadData() {
       try {
         if (!window.sb) throw new Error('Supabase no conectado');
-        document.getElementById('apt-list').innerHTML = '<div class="loading-spinner"></div>';
-        document.getElementById('order-list').innerHTML = '<div class="loading-spinner"></div>';
+        ['apt-list', 'order-list', 'diag-list', 'mem-list', 'sus-list'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '<div class="loading-spinner"></div>';
+        });
 
-        const [{ data: citasDb, error: errCitas }, { data: pedidosDb, error: errPedidos }] = await Promise.all([
+        const [
+          citasRes,
+          pedidosRes,
+          usuariosRes,
+          diagRes,
+          memRes,
+          susRes
+        ] = await Promise.all([
           sb.from('citas')
             .select('*, usuarios(nombre), barberos(nombre), servicios(nombre)')
             .order('fecha', { ascending: false })
@@ -448,14 +652,24 @@
           sb.from('pedidos')
             .select('*, usuarios(nombre)')
             .order('created_at', { ascending: false })
-            .limit(1000)
+            .limit(1000),
+          sb.from('usuarios').select('id, nombre').limit(1000),
+          fetchWithUserJoinFallback('diagnosticos_3d', 'fecha', 500),
+          sb.from('membresias').select('*').order('precio', { ascending: true }),
+          fetchWithUserJoinFallback('suscripciones', 'fecha_inicio', 500)
         ]);
 
-        if (errCitas) throw errCitas;
-        if (errPedidos) throw errPedidos;
+        if (citasRes.error) throw citasRes.error;
+        if (pedidosRes.error) throw pedidosRes.error;
 
-        allCitas = citasDb || [];
-        allOrders = pedidosDb || [];
+        usersMap = {};
+        (usuariosRes.data || []).forEach(u => { usersMap[u.id] = u.nombre; });
+
+        allCitas = citasRes.data || [];
+        allOrders = pedidosRes.data || [];
+        allDiagnosticos = diagRes.error ? [] : (diagRes.data || []);
+        allMembresias = memRes.error ? [] : (memRes.data || []);
+        allSuscripciones = susRes.error ? [] : (susRes.data || []);
 
         // KPIs Citas
         const total = allCitas.length;
@@ -471,7 +685,7 @@
         document.getElementById('s-revenue').textContent = fCur(rev);
         document.getElementById('badge-citas').textContent = `${total} registros`;
 
-        // KPIs Pedidos (acepta tanto "pagado" como "completado")
+        // KPIs Pedidos
         const totalPedidos = allOrders.length;
         const totalProdRevenue = allOrders
           .filter(o => o.estado === 'completado' || o.estado === 'pagado')
@@ -481,8 +695,36 @@
         document.getElementById('s-prod-revenue').textContent = fCur(totalProdRevenue);
         document.getElementById('badge-pedidos').textContent = `${totalPedidos} registros`;
 
+        // KPIs Diagnósticos y Membresías
+        document.getElementById('s-diagnosticos').textContent = allDiagnosticos.length;
+        document.getElementById('badge-diagnosticos').textContent = `${allDiagnosticos.length} registros`;
+
+        document.getElementById('s-membresias').textContent = allMembresias.length;
+        document.getElementById('count-planes').textContent = allMembresias.length;
+        document.getElementById('count-suscripciones').textContent = allSuscripciones.length;
+        document.getElementById('badge-membresias').textContent = `${allMembresias.length} planes · ${allSuscripciones.length} suscritos`;
+
         renderCitasTable();
         renderPedidosTable();
+
+        if (diagRes.error) {
+          document.getElementById('diag-list').innerHTML = `<p style="color:#9E2B3E;text-align:center;padding:1.5rem;">Error al leer diagnosticos_3d: ${diagRes.error.message}</p>`;
+        } else {
+          renderDiagnosticosTable();
+        }
+
+        if (memRes.error) {
+          document.getElementById('mem-list').innerHTML = `<p style="color:#9E2B3E;text-align:center;padding:1.5rem;">Error al leer membresias: ${memRes.error.message}</p>`;
+        } else {
+          renderMembresiasTable();
+        }
+
+        if (susRes.error) {
+          document.getElementById('sus-list').innerHTML = `<p style="color:#9E2B3E;text-align:center;padding:1.5rem;">Error al leer suscripciones: ${susRes.error.message}</p>`;
+        } else {
+          renderSuscripcionesTable();
+        }
+
         loadCharts(allCitas, allOrders, rev, totalProdRevenue);
 
       } catch (err) {
@@ -503,7 +745,7 @@
         if (stFilter !== 'todas' && (c.estado || 'pendiente') !== stFilter) return false;
         if (!q) return true;
         const txt = [
-          c.usuarios?.nombre || '',
+          getClientName(c),
           c.barberos?.nombre || '',
           c.servicios?.nombre || '',
           c.fecha || ''
@@ -523,7 +765,7 @@
       let h = '<table><thead><tr><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Estilista</th><th>Servicio</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
       shown.forEach(c => {
         const st = c.estado || 'pendiente';
-        const clName = c.usuarios ? c.usuarios.nombre : 'Usuario';
+        const clName = getClientName(c);
         const brbName = c.barberos ? c.barberos.nombre : '—';
         const srvName = c.servicios ? c.servicios.nombre : '—';
         const cTime = c.hora ? c.hora.substring(0, 5) : '—';
@@ -560,7 +802,7 @@
         if (stFilter !== 'todos' && (o.estado || 'pendiente') !== stFilter) return false;
         if (!q) return true;
         const txt = [
-          o.usuarios?.nombre || '',
+          getClientName(o),
           o.referencia_pago || '',
           o.metodo_pago || '',
           o.id || '',
@@ -581,7 +823,7 @@
       let ho = '<table><thead><tr><th>Ref / Fecha</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Método</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
       shown.forEach(o => {
         const st = o.estado || 'pendiente';
-        const clName = o.usuarios ? o.usuarios.nombre : 'Usuario';
+        const clName = getClientName(o);
         const refLabel = o.referencia_pago || ('#' + (o.id ? o.id.split('-')[0].toUpperCase() : '0000'));
         const itemsTxt = formatOrderItems(o.detalles);
 
@@ -606,6 +848,143 @@
       orderList.innerHTML = ho;
     }
 
+    function renderDiagnosticosTable() {
+      const container = document.getElementById('diag-list');
+      const info = document.getElementById('info-diagnosticos');
+      const q = (document.getElementById('filter-diag-q').value || '').toLowerCase().trim();
+      const texFilter = document.getElementById('filter-diag-textura').value;
+      const limitVal = document.getElementById('filter-diag-limit').value;
+
+      let filtered = allDiagnosticos.filter(d => {
+        if (texFilter !== 'todas' && (d.textura || '').toLowerCase() !== texFilter) return false;
+        if (!q) return true;
+        const txt = [
+          getClientName(d),
+          d.forma_rostro || '',
+          d.densidad_capilar || '',
+          d.textura || '',
+          d.cuero_cabelludo || '',
+          formatEstilos(d.estilos_recomendados)
+        ].join(' ').toLowerCase();
+        return txt.includes(q);
+      });
+
+      const totalFiltered = filtered.length;
+      const shown = limitVal === 'all' ? filtered : filtered.slice(0, parseInt(limitVal, 10));
+      info.textContent = `Mostrando ${shown.length} de ${totalFiltered} diagnósticos`;
+
+      if (!shown.length) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No se encontraron diagnósticos 3D con ese filtro.</p>';
+        return;
+      }
+
+      let hd = '<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Rostro</th><th>Textura / Densidad</th><th>Cuero Cabelludo</th><th>Salud</th><th>Estilos Recomendados</th></tr></thead><tbody>';
+      shown.forEach(d => {
+        const score = d.salud_capilar ?? d.salud_score;
+        const scoreClass = score >= 85 ? 'bg-green' : score >= 75 ? 'bg-cyan' : 'bg-yellow';
+        const scoreHtml = score != null
+          ? `<span class="badge-st ${scoreClass}">${score}%</span>`
+          : '—';
+
+        hd += `<tr>
+                <td style="white-space:nowrap;">${fDate(d.fecha)}</td>
+                <td>👤 ${getClientName(d)}</td>
+                <td>${d.forma_rostro || '—'}</td>
+                <td>${d.textura || '—'}<br><small style="color:var(--text-muted);">Densidad: ${d.densidad_capilar || '—'}</small></td>
+                <td>${d.cuero_cabelludo || '—'}</td>
+                <td>${scoreHtml}</td>
+                <td><div class="prod-summary">${formatEstilos(d.estilos_recomendados)}</div></td>
+              </tr>`;
+      });
+      hd += '</tbody></table>';
+      container.innerHTML = hd;
+    }
+
+    function renderMembresiasTable() {
+      const container = document.getElementById('mem-list');
+      const info = document.getElementById('info-membresias');
+      const q = (document.getElementById('filter-mem-q').value || '').toLowerCase().trim();
+      const stFilter = document.getElementById('filter-mem-st').value;
+
+      let filtered = allMembresias.filter(m => {
+        const isActive = m.activo !== false;
+        if (stFilter === 'activa' && !isActive) return false;
+        if (stFilter === 'inactiva' && isActive) return false;
+        if (!q) return true;
+        const txt = [m.nombre || '', m.periodo || '', m.regla_uso || ''].join(' ').toLowerCase();
+        return txt.includes(q);
+      });
+
+      info.textContent = `Mostrando ${filtered.length} de ${allMembresias.length} planes`;
+
+      if (!filtered.length) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No hay membresías registradas con ese filtro.</p>';
+        return;
+      }
+
+      let hm = '<table><thead><tr><th>Plan</th><th>Precio</th><th>Periodo</th><th>Regla de Uso</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
+      filtered.forEach(m => {
+        const isActive = m.activo !== false;
+        hm += `<tr>
+                <td><strong>💎 ${m.nombre || 'Sin nombre'}</strong></td>
+                <td style="white-space:nowrap;font-weight:600;">${fCur(m.precio || 0)}</td>
+                <td style="text-transform:capitalize;">${m.periodo || 'Mensual'}</td>
+                <td><div class="prod-summary">${m.regla_uso || '—'}</div></td>
+                <td><span class="badge-st ${isActive ? 'bg-green' : 'bg-red'}">${isActive ? 'Activa' : 'Inactiva'}</span></td>
+                <td style="white-space:nowrap;">
+                  <button class="act-btn ${isActive ? 'del' : ''}" onclick="toggleMembresiaActivo('${m.id}', ${!isActive})" title="${isActive ? 'Desactivar plan' : 'Activar plan'}">
+                    ${isActive ? 'Pausar' : 'Activar'}
+                  </button>
+                </td>
+              </tr>`;
+      });
+      hm += '</tbody></table>';
+      container.innerHTML = hm;
+    }
+
+    function renderSuscripcionesTable() {
+      const container = document.getElementById('sus-list');
+      const info = document.getElementById('info-suscripciones');
+      const q = (document.getElementById('filter-sus-q').value || '').toLowerCase().trim();
+      const stFilter = document.getElementById('filter-sus-st').value;
+
+      let filtered = allSuscripciones.filter(s => {
+        const st = (s.estado || 'activa').toLowerCase();
+        if (stFilter !== 'todas' && st !== stFilter) return false;
+        if (!q) return true;
+        const txt = [getClientName(s), s.plan || '', st].join(' ').toLowerCase();
+        return txt.includes(q);
+      });
+
+      info.textContent = `Mostrando ${filtered.length} de ${allSuscripciones.length} suscripciones`;
+
+      if (!filtered.length) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No hay clientes suscritos registrados todavía.</p>';
+        return;
+      }
+
+      let hs = '<table><thead><tr><th>Cliente</th><th>Plan</th><th>Precio</th><th>Inicio</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
+      filtered.forEach(s => {
+        const st = (s.estado || 'activa').toLowerCase();
+        const isCancel = st === 'cancelada' || st === 'cancelado';
+        hs += `<tr>
+                <td>👤 ${getClientName(s)}</td>
+                <td><strong>${s.plan || '—'}</strong></td>
+                <td style="white-space:nowrap;">${fCur(s.precio || 0)}</td>
+                <td style="white-space:nowrap;">${fDate(s.fecha_inicio)}</td>
+                <td><span class="badge-st ${STATUS_BADGE_MAP[st] || 'bg-cyan'}">${st}</span></td>
+                <td style="white-space:nowrap;">
+                  ${isCancel
+                    ? `<button class="act-btn" onclick="updateSuscripcionStatus('${s.id}', 'activa')">Reactivar</button>`
+                    : `<button class="act-btn del" style="color:#9E2B3E;" onclick="updateSuscripcionStatus('${s.id}', 'cancelada')">Cancelar</button>`
+                  }
+                </td>
+              </tr>`;
+      });
+      hs += '</tbody></table>';
+      container.innerHTML = hs;
+    }
+
     async function updateStatus(id, newStatus) {
       if (!confirm(`¿Marcar esta cita como ${newStatus.toUpperCase()}?`)) return;
       try {
@@ -625,6 +1004,28 @@
         loadData();
       } catch (err) {
         alert('Error al actualizar el pedido: ' + err.message);
+      }
+    }
+
+    async function toggleMembresiaActivo(id, nuevoEstado) {
+      if (!confirm(`¿Deseas ${nuevoEstado ? 'ACTIVAR' : 'PAUSAR'} este plan de membresía?`)) return;
+      try {
+        const { error } = await sb.from('membresias').update({ activo: nuevoEstado }).eq('id', id);
+        if (error) throw error;
+        loadData();
+      } catch (err) {
+        alert('Error al actualizar membresía: ' + err.message);
+      }
+    }
+
+    async function updateSuscripcionStatus(id, nuevoEstado) {
+      if (!confirm(`¿Marcar esta suscripción como ${nuevoEstado.toUpperCase()}?`)) return;
+      try {
+        const { error } = await sb.from('suscripciones').update({ estado: nuevoEstado }).eq('id', id);
+        if (error) throw error;
+        loadData();
+      } catch (err) {
+        alert('Error al actualizar suscripción: ' + err.message);
       }
     }
 
