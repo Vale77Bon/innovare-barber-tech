@@ -12,7 +12,7 @@ Sistema web para la estética **Saulo & Amor Salón** (Puebla, México): sitio p
 
 **Sitio en línea:** https://saulo-amor-salon.vercel.app
 
-> Proyecto académico del Taller de Ingeniería en Software, Instituto Tecnológico de Puebla. Empezó como *Innovare Barber Tech* (barbería) y se convirtió en el sistema de una estética; por eso el repositorio y algunas tablas conservan nombres de la versión original.
+> Proyecto académico, Instituto Tecnológico de Puebla. Empezó como *Innovare Barber Tech* (barbería) y se convirtió en el sistema de una estética; por eso el repositorio y algunas tablas conservan nombres de la versión original.
 
 ---
 
@@ -396,16 +396,6 @@ Para apuntar a otro proyecto de Supabase, cambia en `assets/js/supabase.js` la U
 | No salen confirmaciones | Remitente no verificado o falta `brevo_api_key` en Vault | Revisar `net._http_response` |
 
 ---
-
-## Equipo
-
-Taller de Ingeniería en Software, Instituto Tecnológico de Puebla:
-
-- Julio Osvaldo Bravo Durán
-- Valentín Hernández Molina
-- Israel Javier León
-- Jean Carlo Galván Acosta
-- Juan David Tecuatl Reyes
 
 **Saulo & Amor Salón**: 5 Sur y 33 Poniente 316, junto al Oxxo, Av. 33 Pte., C.P. 72420, Puebla, Pue. Tel. 222 505 4935.
 
